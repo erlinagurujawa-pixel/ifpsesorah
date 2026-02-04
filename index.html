@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="jv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Game Sinau Sesorah - Kelas 9</title>
+<style>
+    :root {
+        --primary: #FF9800;
+        --secondary: #4CAF50;
+        --accent: #2196F3;
+        --bg-color: #FFF3E0;
+        --text-color: #333;
+        --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #333;
+        font-family: var(--font-main);
+        color: var(--text-color);
+    }
+
+    /* --- UTILITIES --- */
+    .hidden { display: none !important; }
+    
+    .btn {
+        background: linear-gradient(to bottom, #00E676, #00C853);
+        border: 4px solid #ffffff;
+        border-radius: 50px;
+        padding: 15px 70px;
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: #ffffff;
+        cursor: pointer;
+        box-shadow: 0 8px 0 #00692c, 0 15px 20px rgba(0,0,0,0.4);
+        transition: transform 0.1s, box-shadow 0.1s;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        margin-bottom: 20px; 
+        z-index: 20;
+        position: relative;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+    .btn:active {
+        transform: translateY(6px);
+        box-shadow: 0 2px 0 #00692c, 0 5px 10px rgba(0,0,0,0.4);
+    }
+    
+    .control-bar {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 1000;
+        display: flex;
+        gap: 15px;
+    }
+    .icon-btn {
+        background: rgba(255,255,255,0.9);
+        border: 2px solid #333;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        font-size: 24px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 5px rgba(0,0,0,0.2);
+        transition: transform 0.1s;
+    }
+    .icon-btn:active {
+        transform: scale(0.9);
+    }
+
+    /* --- SCREENS --- */
+    #splash-screen {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(135deg, #1a1a1a, #000000);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        text-align: center;
+        animation: fadeOut 1s ease-in 2s forwards;
+    }
+    
+    #splash-text { 
+        font-size: 1.8rem; 
+        color: #ddd;
+        letter-spacing: 8px;
+        text-transform: uppercase;
+        animation: scaleIn 1s ease-out; 
+    }
+    
+    #splash-sub { 
+        font-family: 'Brush Script MT', 'Segoe Script', cursive;
+        font-size: 4rem;
+        color: #FFD700;
+        margin-top: 20px;
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        animation: scaleIn 1.2s ease-out 0.5s backwards;
+        padding: 0 20px;
+        line-height: 1.2;
+    }
+
+    /* --- TITLE SCREEN --- */
+    #title-screen {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-image: url('https://i.imgur.com/N0dFjL1.png');
+        background-position: center center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        justify-content: flex-end;
+        padding-bottom: 20px; 
+        z-index: 10;
+    }
+    
+    h1.game-title { display: none; }
+
+    /* --- MENU SCREEN --- */
+    #menu-screen {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-image: url('https://i.imgur.com/tcCBxLR.png');
+        background-position: center center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        justify-content: center;
+        z-index: 10;
+    }
+
+    .menu-container {
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(8px);
+        padding: 30px;
+        border-radius: 25px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        border: 2px solid rgba(255,255,255,0.5);
+        max-width: 90%;
+    }
+
+    .game-grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+
+    .game-card {
+        background: white; 
+        border-radius: 20px; 
+        padding: 15px; 
+        width: 200px; 
+        text-align: center;
+        box-shadow: 0 8px 15px rgba(0,0,0,0.15); 
+        cursor: pointer; 
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1px solid #eee;
+    }
+    .game-card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.25); }
+    .game-card h3 { color: #E65100; font-size: 1.1rem; margin: 10px 0; font-weight: 800; }
+    .game-icon { font-size: 3rem; margin-bottom: 5px; }
+
+    /* --- GAMEPLAY AREA --- */
+    #game-container {
+        width: 100%; height: 100%; 
+        position: relative;
+        z-index: 5;
+    }
+
+    .split-container { 
+        display: flex; width: 100%; height: 100%; 
+        padding-top: 40px; /* Dikurangi sedikit agar area lebih luas */
+        background: transparent;
+    }
+    
+    .player-area {
+        flex: 1;
+        position: relative;
+        border-right: 3px solid rgba(0,0,0,0.2);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        background: transparent;
+    }
+    .single-player .player-area { border: none; }
+    .player-area:nth-child(2) { border-right: none; }
+    .single-player .player-area:nth-child(2) { display: none; }
+
+    .game-visuals {
+        flex: 1; /* Mengambil sisa ruang (sekitar 65%) */
+        position: relative; 
+        overflow: hidden;
+        background-image: url('https://i.imgur.com/tcCBxLR.png');
+        background-position: center bottom;
+        background-size: cover;
+        background-repeat: no-repeat;
+    }
+
+    /* QUIZ UI (ADJUSTED HEIGHT) */
+    .quiz-section {
+        flex: 0 0 35%; /* Mengurangi tinggi area soal menjadi 35% */
+        background: rgba(255, 255, 255, 0.95);
+        border-bottom: 5px solid #FF9800;
+        padding: 10px 15px;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        position: relative; z-index: 50;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .global-timer-bar {
+        position: absolute;
+        top: 0; left: 50%; transform: translateX(-50%);
+        background: #333; color: white;
+        padding: 5px 25px;
+        border-radius: 0 0 15px 15px;
+        z-index: 150;
+        font-weight: bold;
+        font-size: 1.3rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .question-text {
+        font-size: 1rem; /* Sedikit lebih kecil agar muat */
+        font-weight: bold;
+        color: #333;
+        text-align: center;
+        margin-bottom: 10px;
+        line-height: 1.3;
+        max-height: 60px; /* Batasi tinggi teks soal */
+        overflow-y: auto; /* Scroll jika kepanjangan */
+    }
+
+    .options-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%;
+    }
+
+    .option-btn {
+        background: #2196F3; color: white; border: none; padding: 8px;
+        border-radius: 12px; font-size: 0.95rem; cursor: pointer;
+        box-shadow: 0 3px 0 #0D47A1;
+        min-height: 45px; display: flex; align-items: center; justify-content: center;
+        transition: transform 0.1s;
+        font-weight: 600;
+    }
+    .option-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0D47A1; }
+    .correct { background: #4CAF50 !important; box-shadow: 0 3px 0 #1B5E20 !important; }
+    .wrong { background: #F44336 !important; box-shadow: 0 3px 0 #B71C1C !important; }
+
+    /* CHARACTERS & OBJECTS */
+    .sky { width: 100%; height: 100%; position: relative; z-index: 5; }
+    
+    .ground {
+        position: absolute; bottom: 0; left: 0; width: 100%; height: 40px;
+        background: rgba(101, 67, 33, 0.9);
+        border-top: 6px solid #4CAF50;
+        z-index: 10;
+    }
+    
+    .hud {
+        position: absolute; top: 10px; left: 10px;
+        background: rgba(0,0,0,0.7); color: white;
+        padding: 5px 15px; border-radius: 20px;
+        font-weight: bold; font-size: 1rem; z-index: 100;
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .character {
+        position: absolute;
+        bottom: 40px;
+        left: 10px;
+        width: 90px; /* Ukuran pas */
+        height: 90px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 60px;
+        transition: left 0.5s ease-out, bottom 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        z-index: 20;
+        filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3));
+    }
+    
+    .character img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .face-right { transform: scaleX(-1); }
+
+    .obstacle {
+        position: absolute; bottom: 40px; width: 50px; height: 50px;
+        font-size: 40px; z-index: 15; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* BALLOON TARGETS */
+    .balloon-target {
+        position: absolute;
+        bottom: 150px; /* Lebih tinggi agar lompatan terlihat */
+        font-size: 40px;
+        z-index: 15;
+        animation: floatBalloon 2s ease-in-out infinite alternate;
+        transition: opacity 0.3s, transform 0.3s;
+    }
+    .balloon-pop {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+
+    @keyframes floatBalloon {
+        from { transform: translateY(0px); }
+        to { transform: translateY(-15px); }
+    }
+
+    #shared-pole-container {
+        position: absolute;
+        bottom: 0; left: 0; width: 100%; height: 65%; /* Lebih tinggi di area visual baru */
+        z-index: 30; pointer-events: none;
+    }
+    
+    .shared-pole {
+        position: absolute;
+        bottom: 40px; left: 50%; transform: translateX(-50%);
+        width: 35px; height: 90%;
+        background: linear-gradient(to right, #4E342E, #795548, #3E2723);
+        border-radius: 15px 15px 0 0;
+        z-index: 4;
+        box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+    }
+    
+    .pole-prize {
+        position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+        font-size: 40px; z-index: 6;
+        animation: bounce 2s infinite;
+    }
+
+    .climber { font-size: 50px; }
+
+    /* --- NEW WINNER SCREEN STYLES --- */
+    #winner-screen {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.85); /* Dark overlay */
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        z-index: 3000; color: white;
+    }
+
+    .winner-card {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 30px;
+        border-radius: 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        max-width: 90%;
+        width: 400px;
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .winner-img {
+        width: 180px;
+        height: auto;
+        border-radius: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .winner-title {
+        color: #E65100;
+        font-size: 2.5rem;
+        margin: 0;
+        text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+    }
+
+    .winner-subtitle {
+        color: #333;
+        font-size: 1.5rem;
+        margin: 10px 0 20px 0;
+    }
+
+    .score-board {
+        display: flex;
+        gap: 20px;
+        width: 100%;
+        justify-content: center;
+        margin-bottom: 25px;
+    }
+
+    .score-box {
+        background: #f5f5f5;
+        padding: 15px;
+        border-radius: 15px;
+        text-align: center;
+        flex: 1;
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        border: 2px solid #ddd;
+    }
+
+    .p1-box { border-color: #4CAF50; color: #2E7D32; }
+    .p2-box { border-color: #2196F3; color: #1565C0; }
+
+    .score-label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: bold;
+        opacity: 0.7;
+        margin-bottom: 5px;
+    }
+
+    .score-value {
+        display: block;
+        font-size: 2.5rem;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .btn-home {
+        font-size: 1.2rem;
+        padding: 12px 40px;
+        margin: 0; /* Override general btn margin */
+        box-shadow: 0 6px 0 #00692c;
+    }
+
+    @keyframes popIn {
+        from { transform: scale(0.5); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    @keyframes scaleIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-15px);} 60% {transform: translateY(-7px);} }
+
+    @media (max-width: 768px) {
+        #splash-sub { font-size: 2.5rem; }
+        .btn { padding: 10px 40px; font-size: 1.5rem; }
+        .game-card { width: 45%; }
+        .character { width: 70px; height: 70px; }
+        .winner-card { width: 90%; padding: 20px; }
+        .winner-title { font-size: 2rem; }
+        .score-value { font-size: 2rem; }
+    }
+</style>
+</head>
+<body>
+
+    <!-- CONTROL BAR -->
+    <div class="control-bar">
+        <!-- Volume Button -->
+        <button class="icon-btn" id="vol-btn" onclick="toggleMute()" title="Volume">🔊</button>
+        <button class="icon-btn" onclick="toggleFullScreen()" title="Full Screen">⛶</button>
+        <button class="icon-btn hidden" id="home-btn" onclick="goHome()" title="Home">🏠</button>
+    </div>
+
+    <!-- AUDIO ASSETS -->
+    <audio id="bgm" loop>
+        <source src="https://github.com/erlinagurujawa-pixel/ricikricikbanyumasan/raw/refs/heads/main/Gending%20ricik%20ricik%20banyumasan.@TopTrending%20(1).mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sfx-correct">
+        <source src="https://github.com/erlinagurujawa-pixel/jawabbener/raw/refs/heads/main/ding-402325.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sfx-wrong">
+        <source src="https://github.com/erlinagurujawa-pixel/jawabansalah/raw/refs/heads/main/notification-error-427345.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 1. SPLASH SCREEN -->
+    <div id="splash-screen">
+        <div id="splash-text">DENING</div>
+        <div id="splash-sub">NOOR ERLINA LIDIASTUTI, S. Pd.</div>
+    </div>
+
+    <!-- 2. TITLE SCREEN -->
+    <div id="title-screen" class="hidden">
+        <button class="btn" onclick="showMenu()">MLEBET</button>
+    </div>
+
+    <!-- 3. MENU SCREEN -->
+    <div id="menu-screen" class="hidden">
+        <div class="menu-container">
+            <h2 style="font-size: 2rem; color: #333; margin: 0 0 15px 0; text-shadow: 1px 1px 0 rgba(255,255,255,0.5);">PILIH PERMAINAN</h2>
+            
+            <div style="background: rgba(255,255,255,0.8); padding: 8px 15px; border-radius: 12px; margin-bottom: 25px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);">
+                <label style="font-size: 1.2rem; margin-right: 10px; color: #333; font-weight: bold;">Mode:</label>
+                <select id="player-mode" style="font-size: 1.1rem; padding: 5px; border-radius: 5px; border: 1px solid #ccc;">
+                    <option value="1">1 Player (Solo)</option>
+                    <option value="2">2 Player (Split Screen)</option>
+                </select>
+            </div>
+
+            <div class="game-grid">
+                <!-- MODIFIED: Menangkap Balon -->
+                <div class="game-card" onclick="startGame('balon')">
+                    <div class="game-icon">🎈</div>
+                    <h3>Menangkap Balon</h3>
+                    <p>Jawab bener, tangkap balone!</p>
+                </div>
+                <div class="game-card" onclick="startGame('pinang')">
+                    <div class="game-icon">🎋</div>
+                    <h3>Panjat Pinang</h3>
+                    <p>Munggah ing pinang bareng!</p>
+                </div>
+                <div class="game-card" onclick="startGame('petualangan')">
+                    <div class="game-icon">🏃</div>
+                    <h3>Petualangan</h3>
+                    <p>Lumpati rintangan watu!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. GAMEPLAY CONTAINER -->
+    <div id="game-container" class="hidden">
+        <div class="global-timer-bar">Wektu: <span id="global-timer">90</span></div>
+        
+        <div id="shared-pole-container" class="hidden">
+            <div class="shared-pole">
+                <div class="pole-prize">🎁</div>
+            </div>
+        </div>
+
+        <div id="split-wrapper" class="split-container single-player">
+            
+            <div class="player-area" id="p1-area">
+                <div class="quiz-section">
+                    <div class="question-text" id="p1-q-text">Loading...</div>
+                    <div class="options-grid" id="p1-options"></div>
+                </div>
+                <div class="game-visuals">
+                    <div class="hud">P1 Skor: <span id="p1-score">0</span></div>
+                    <div class="sky" id="p1-sky"></div>
+                    <div class="ground"></div>
+                </div>
+            </div>
+
+            <div class="player-area" id="p2-area">
+                <div class="quiz-section">
+                    <div class="question-text" id="p2-q-text">Loading...</div>
+                    <div class="options-grid" id="p2-options"></div>
+                </div>
+                <div class="game-visuals">
+                    <div class="hud">P2 Skor: <span id="p2-score">0</span></div>
+                    <div class="sky" id="p2-sky"></div>
+                    <div class="ground"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 5. WINNER SCREEN (NEW DESIGN) -->
+    <div id="winner-screen" class="hidden">
+        <div class="winner-card">
+            <img src="https://imgur.com/wyH8fhp.png" alt="Gambar Kemenangan" class="winner-img">
+            
+            <h1 class="winner-title">🎉 SUGENG! 🎉</h1>
+            <h2 id="winner-text" class="winner-subtitle">Player 1 Menang!</h2>
+            
+            <div class="score-board">
+                <div class="score-box p1-box">
+                    <span class="score-label">P1 SKOR</span>
+                    <span id="end-p1" class="score-value">0</span>
+                </div>
+                <div class="score-box p2-box" id="end-p2-container">
+                    <span class="score-label">P2 SKOR</span>
+                    <span id="end-p2" class="score-value">0</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-home" onclick="goHome()">BALI MENU</button>
+        </div>
+    </div>
+
+<script>
+    const rawQuestionBank = [
+        { q: "Sesorah iku tegese padha karo...", a: ["Pidato", "Nembang", "Nyanyi", "Nari"], correct: 0 },
+        { q: "Sesorah iku ngandharake gagasan kanthi...", a: ["Lisan", "Tulisan", "Gambar", "Geguritan"], correct: 0 },
+        { q: "Ancas sesorah kanggo ngajak-ajak wong liya diarani?", a: ["Persuasif", "Rekreatif", "Argumentatif", "Deskriptif"], correct: 0 },
+        { q: "Ancas sesorah kanggo paring hiburan diarani...", a: ["Rekreatif", "Persuasif", "Argumentatif", "Edukatif"], correct: 0 },
+        { q: "Ancas sesorah kanggo menehi kawruh/ilmu diarani...", a: ["Edukatif", "Persuasif", "Rekreatif", "Argumentatif"], correct: 0 },
+        { q: "Sesorah kanthi dadakan tanpa persiapan diarani teknik?", a: ["Impromtu", "Memoriter", "Naskah", "Ekstemporer"], correct: 0 },
+        { q: "Sesorah kanthi cara ngapalake naskah diarani teknik?", a: ["Memoriter", "Impromtu", "Manuskrip", "Ekstemporer"], correct: 0 },
+        { q: "Sesorah kanthi nggawa catetan cilik (kerangka) diarani teknik?", a: ["Ekstemporer", "Memoriter", "Impromtu", "Manuskrip"], correct: 0 },
+        { q: "Sesorah kanthi maca naskah wutuh diarani teknik?", a: ["Manuskrip", "Ekstemporer", "Memoriter", "Impromtu"], correct: 0 },
+        { q: "Salah sawijining persiapan sadurunge sesorah yaiku nyiapake...", a: ["Mental", "Dhuwit", "Panganan", "Klambi anyar"], correct: 0 },
+        { q: "Salam pambuka ing sesorah tuladhane...", a: ["Assalamualaikum Wr. Wb.", "Wassalamualaikum", "Mugi-mugi", "Puji Syukur"], correct: 0 },
+        { q: "Perangan sesorah kang isine puji syukur marang Gusti yaiku...", a: ["Purwaka", "Salam Pambuka", "Surasa Basa", "Panutup"], correct: 0 },
+        { q: "Inti utawa wose sesorah dumunung ing perangan...", a: ["Surasa Basa", "Purwaka", "Pangajab", "Panutup"], correct: 0 },
+        { q: "Pangajab utawa panyuwunan (harapan) ana ing perangan...", a: ["Wasana/Panutup", "Purwaka", "Surasa Basa", "Salam"], correct: 0 },
+        { q: "Nyuwun pangapura menawa ana kaluputan, diaturake ing...", a: ["Panutup", "Purwaka", "Isi", "Salam Pambuka"], correct: 0 },
+        { q: "Sesorah kanggo perpisahan sekolah diarani...", a: ["Purna Wiyata", "Mantenan", "Supitan", "Sripah"], correct: 0 },
+        { q: "'Talanging atur' tegese...", a: ["Wakil", "Tamu", "Guru", "Murid"], correct: 0 },
+        { q: "Solah bawa utawa obahing awak nalika sesorah diarani...", a: ["Wiraga", "Wicara", "Wirama", "Wirasa"], correct: 0 },
+        { q: "Pocapan utawa artikulasi sing cetha nalika sesorah diarani...", a: ["Wicara", "Wiraga", "Wirama", "Wirasa"], correct: 0 },
+        { q: "Sesorah iku katujokake marang...", a: ["Wong akeh", "Dhewekan", "Kewan", "Tanduran"], correct: 0 },
+        { q: "Intonasi utawa dhuwur endheke swara diarani...", a: ["Wirama", "Wicara", "Wiraga", "Wirasa"], correct: 0 },
+        { q: "Penghayatan utawa rasa nalika sesorah diarani...", a: ["Wirasa", "Wirama", "Wicara", "Wiraga"], correct: 0 },
+        { q: "Sadurunge sesorah becike gawe...", a: ["Cengkorongan", "Geguritan", "Tembang", "Gambar"], correct: 0 },
+        { q: "Basa sing digunakake nalika sesorah resmi yaiku...", a: ["Krama Alus", "Ngoko Lugu", "Ngoko Alus", "Basa Gaul"], correct: 0 },
+        { q: "Nalika sesorah, pandangan mripat kudu...", a: ["Ndeleng pamiyarsa", "Ndeleng naskah terus", "Ndeleng dhuwur", "Merem"], correct: 0 },
+        { q: "Sikep nalika sesorah kudu...", a: ["Teges lan sopan", "Mlayu-mlayu", "Jingkat-jingkat", "Turu"], correct: 0 },
+        { q: "Ing acara mantenan, sesorah biasane diwakili dening...", a: ["Pamedhar sabda", "Sindhen", "Niyaga", "Tamu"], correct: 0 },
+        { q: "Tembung 'kawilujengan' tegese...", a: ["Keslametan", "Kasugihan", "Kapinteran", "Kasenengan"], correct: 0 },
+        { q: "Tembung 'dwija' ing sesorah tegese...", a: ["Guru", "Murid", "Kepala Sekolah", "Wong tuwa"], correct: 0 },
+        { q: "Wos surasane sesorah Purna Wiyata yaiku...", a: ["Pamitan & pangapura", "Njaluk dhuwit", "Njaluk sangu", "Njaluk nilai"], correct: 0 },
+        { q: "Sesorah 'Argumentatif' tujuane supaya pamiyarsa...", a: ["Percaya", "Seneng", "Pinter", "Nangis"], correct: 0 },
+        { q: "Sesorah 'Deskriptif' iku tujuane...", a: ["Nggambarake kahanan", "Ajak-ajak", "Lipur", "Bantahan"], correct: 0 },
+        { q: "Wong sing ahli sesorah diarani...", a: ["Orator", "Koruptor", "Editor", "Direktur"], correct: 0 },
+        { q: "Ukara 'Cekap semanten atur kula' ana ing...", a: ["Panutup", "Pambuka", "Isi", "Salam"], correct: 0 },
+        { q: "Ing ngisor iki sing ORA kalebu metode sesorah yaiku...", a: ["Metode maca batin", "Naskah", "Apalan", "Ekstemporer"], correct: 0 },
+        { q: "Wiraga iku gayut karo...", a: ["Patrap awak", "Swara", "Rasa", "Lafal"], correct: 0 },
+        { q: "Wirama iku gayut karo...", a: ["Irama/Intonasi", "Obah awak", "Rasa", "Lafal"], correct: 0 },
+        { q: "Wicara iku gayut karo...", a: ["Cethane pangucap", "Obah awak", "Rasa", "Irama"], correct: 0 },
+        { q: "Wirasa iku gayut karo...", a: ["Perasaan/Penghayatan", "Obah awak", "Lafal", "Irama"], correct: 0 },
+        { q: "Nalika sesorah, swara kudu...", a: ["Cetha lan banter", "Lirih banget", "Pero", "Cempreng"], correct: 0 }
+    ];
+
+    let currentGame = "";
+    let mode = 1; 
+    let p1Score = 0; let p2Score = 0;
+    let p1Pos = 0; let p2Pos = 0;
+    let isGameOver = false;
+    let globalTimer = 90;
+    let globalTimerInterval = null;
+    let playerQuestions = { p1: [], p2: [] }; 
+    let isMuted = false;
+
+    window.onload = function() {
+        setTimeout(() => {
+            document.getElementById('splash-screen').classList.add('hidden');
+            document.getElementById('title-screen').classList.remove('hidden');
+        }, 2000); 
+    };
+
+    function playBGM() {
+        const bgm = document.getElementById('bgm');
+        if (!isMuted) {
+            bgm.volume = 0.4;
+            bgm.play().catch(e => console.log("BGM Error:", e));
+        }
+    }
+
+    function playSFX(type) {
+        if (isMuted) return;
+        let audio;
+        if(type === 'correct') audio = document.getElementById('sfx-correct');
+        else audio = document.getElementById('sfx-wrong');
+        
+        audio.currentTime = 0;
+        audio.play().catch(e => console.log("SFX Error:", e));
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        const bgm = document.getElementById('bgm');
+        const sfxCorrect = document.getElementById('sfx-correct');
+        const sfxWrong = document.getElementById('sfx-wrong');
+        
+        bgm.muted = isMuted;
+        sfxCorrect.muted = isMuted;
+        sfxWrong.muted = isMuted;
+
+        const btn = document.getElementById('vol-btn');
+        btn.innerText = isMuted ? '🔇' : '🔊';
+        
+        if (!isMuted && document.getElementById('title-screen').classList.contains('hidden')) {
+            playBGM();
+        }
+    }
+
+    function showMenu() {
+        playBGM();
+        document.getElementById('title-screen').classList.add('hidden');
+        document.getElementById('menu-screen').classList.remove('hidden');
+        document.getElementById('home-btn').classList.remove('hidden');
+    }
+
+    function goHome() {
+        isGameOver = true;
+        clearInterval(globalTimerInterval);
+        document.getElementById('game-container').classList.add('hidden');
+        document.getElementById('winner-screen').classList.add('hidden');
+        document.getElementById('menu-screen').classList.remove('hidden');
+        document.getElementById('shared-pole-container').classList.add('hidden');
+    }
+
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch((e) => {
+                console.warn("Fullscreen denied:", e);
+            });
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen().catch((e) => {
+                     console.warn("Exit fullscreen denied:", e);
+                });
+            }
+        }
+    }
+
+    function shuffleArray(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function startGame(type) {
+        currentGame = type;
+        mode = parseInt(document.getElementById('player-mode').value);
+        p1Score = 0; p2Score = 0;
+        p1Pos = 0; p2Pos = 0;
+        isGameOver = false;
+        globalTimer = 90;
+
+        playerQuestions.p1 = shuffleArray(rawQuestionBank);
+        playerQuestions.p2 = shuffleArray(rawQuestionBank);
+
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('game-container').classList.remove('hidden');
+        document.getElementById('global-timer').innerText = globalTimer;
+        
+        const wrapper = document.getElementById('split-wrapper');
+        const p2Area = document.getElementById('p2-area');
+        
+        if (mode === 1) {
+            wrapper.classList.add('single-player');
+            p2Area.style.display = 'none';
+        } else {
+            wrapper.classList.remove('single-player');
+            p2Area.style.display = 'flex';
+        }
+
+        document.getElementById('p1-score').innerText = '0';
+        document.getElementById('p2-score').innerText = '0';
+
+        setupGameVisuals();
+        startGlobalTimer();
+        
+        newQuestion(1);
+        if (mode === 2) newQuestion(2);
+    }
+
+    function startGlobalTimer() {
+        clearInterval(globalTimerInterval);
+        globalTimerInterval = setInterval(() => {
+            if (isGameOver) return;
+            globalTimer--;
+            document.getElementById('global-timer').innerText = globalTimer;
+            if (globalTimer <= 10) {
+                document.getElementById('global-timer').style.color = 'red';
+            } else {
+                document.getElementById('global-timer').style.color = 'white';
+            }
+            if (globalTimer <= 0) {
+                checkWinnerByScore();
+            }
+        }, 1000);
+    }
+
+    function setupGameVisuals() {
+        const p1Sky = document.getElementById('p1-sky');
+        const p2Sky = document.getElementById('p2-sky');
+        const sharedPole = document.getElementById('shared-pole-container');
+        
+        p1Sky.innerHTML = ''; p2Sky.innerHTML = '';
+        sharedPole.classList.add('hidden'); 
+
+        if (currentGame === 'balon') {
+            createChar(p1Sky, '<img src="https://i.imgur.com/gFwuhud.png" alt="Player">', 'face-right'); 
+            createBalloons(p1Sky);
+            if (mode === 2) {
+                createChar(p2Sky, '<img src="https://i.imgur.com/gFwuhud.png" alt="Player">', 'face-right');
+                createBalloons(p2Sky);
+            }
+            addFinishLine(p1Sky);
+            if (mode === 2) addFinishLine(p2Sky);
+        } 
+        else if (currentGame === 'pinang') {
+            sharedPole.classList.remove('hidden');
+            createChar(p1Sky, '🐒', 'climber face-right');
+            const p1Char = document.getElementById('p1-sky-char');
+            if (mode === 1) {
+                 p1Char.style.left = 'calc(50% - 40px)';
+                 p1Char.style.right = 'auto';
+            } else {
+                p1Char.style.right = '2px';
+                p1Char.style.left = 'auto';
+            }
+
+            if (mode === 2) {
+                createChar(p2Sky, '🐼', 'climber'); 
+                const p2Char = document.getElementById('p2-sky-char');
+                p2Char.style.left = '2px';
+                p2Char.style.right = 'auto';
+            }
+        } 
+        else if (currentGame === 'petualangan') {
+            createChar(p1Sky, '<img src="https://i.imgur.com/gFwuhud.png" alt="Player">', 'face-right');
+            createObstacles(p1Sky);
+            if (mode === 2) {
+                createChar(p2Sky, '<img src="https://i.imgur.com/gFwuhud.png" alt="Player">', 'face-right');
+                createObstacles(p2Sky);
+            }
+        }
+    }
+
+    function createChar(container, emoji, extraClass = '') {
+        const char = document.createElement('div');
+        char.className = `character ${extraClass}`;
+        char.innerHTML = emoji;
+        char.id = container.id + '-char';
+        container.appendChild(char);
+    }
+
+    function createObstacles(container) {
+        const positions = [30, 60, 90];
+        positions.forEach(pos => {
+            const obs = document.createElement('div');
+            obs.className = 'obstacle';
+            obs.innerHTML = '🪨';
+            obs.style.left = `${pos}%`;
+            container.appendChild(obs);
+        });
+        addFinishLine(container);
+    }
+
+    function createBalloons(container) {
+        const positions = [25, 50, 75, 95];
+        positions.forEach((pos, index) => {
+            const balloon = document.createElement('div');
+            balloon.className = 'balloon-target';
+            balloon.innerHTML = '🎈';
+            balloon.style.left = `${pos}%`;
+            balloon.id = container.id + '-balloon-' + index;
+            // Stagger animations
+            balloon.style.animationDelay = `${index * 0.5}s`;
+            container.appendChild(balloon);
+        });
+    }
+
+    function addFinishLine(container) {
+        const line = document.createElement('div');
+        line.style.position = 'absolute';
+        line.style.right = '5px';
+        line.style.bottom = '0';
+        line.style.width = '10px';
+        line.style.height = '100%';
+        line.style.background = 'repeating-linear-gradient(45deg, #F44336, #F44336 10px, white 10px, white 20px)';
+        line.style.opacity = '0.8';
+        container.appendChild(line);
+    }
+
+    function newQuestion(playerNum) {
+        if (isGameOver) return;
+        
+        let qQueue = (playerNum === 1) ? playerQuestions.p1 : playerQuestions.p2;
+        if (qQueue.length === 0) {
+            qQueue = shuffleArray(rawQuestionBank);
+            if(playerNum === 1) playerQuestions.p1 = qQueue;
+            else playerQuestions.p2 = qQueue;
+        }
+
+        const qData = qQueue.pop(); 
+        
+        const qText = document.getElementById(`p${playerNum}-q-text`);
+        qText.innerText = qData.q;
+        
+        const optGrid = document.getElementById(`p${playerNum}-options`);
+        optGrid.innerHTML = '';
+
+        let indices = [0, 1, 2, 3];
+        indices.sort(() => Math.random() - 0.5);
+
+        indices.forEach(idx => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = qData.a[idx];
+            btn.onclick = () => handleAnswer(playerNum, idx === qData.correct, btn);
+            optGrid.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(playerNum, isCorrect, btn) {
+        if (isGameOver) return;
+
+        const optGrid = document.getElementById(`p${playerNum}-options`);
+        const allBtns = optGrid.getElementsByClassName('option-btn');
+        for(let b of allBtns) b.disabled = true;
+
+        if (isCorrect) {
+            playSFX('correct');
+            if(btn) btn.classList.add('correct');
+            updateScore(playerNum, 10);
+            moveCharacter(playerNum, true);
+        } else {
+            playSFX('wrong');
+            if(btn) btn.classList.add('wrong');
+            moveCharacter(playerNum, false);
+        }
+
+        setTimeout(() => {
+            if (checkWin(playerNum)) {
+                endGame(playerNum);
+            } else {
+                newQuestion(playerNum);
+            }
+        }, 800);
+    }
+
+    function moveCharacter(playerNum, forward) {
+        const char = document.getElementById(`p${playerNum}-sky-char`);
+        if (!char) return;
+
+        let pos = (playerNum === 1) ? p1Pos : p2Pos;
+        let step = 10;
+
+        if (forward) pos += step;
+        else pos = Math.max(0, pos - 5);
+
+        if (playerNum === 1) p1Pos = pos; else p2Pos = pos;
+
+        if (currentGame === 'balon') {
+            char.style.left = `calc(10px + ${pos}%)`;
+            if (forward) {
+                // Jump to catch balloon animation
+                char.animate([
+                    { bottom: '40px', transform: 'scaleX(-1) scaleY(1)' },
+                    { bottom: '130px', transform: 'scaleX(-1) scaleY(1.1)' }, // Higher jump
+                    { bottom: '40px', transform: 'scaleX(-1) scaleY(0.9)' }
+                ], { duration: 600, easing: 'ease-in-out' });
+                
+                // Hide balloons as player passes (Visual effect of catching)
+                const containerId = (playerNum === 1) ? 'p1-sky' : 'p2-sky';
+                const balloons = document.querySelectorAll(`#${containerId} .balloon-target`);
+                balloons.forEach(b => {
+                    const bLeft = parseInt(b.style.left);
+                    if (pos >= bLeft && b.style.opacity !== '0') {
+                        b.classList.add('balloon-pop');
+                        setTimeout(() => b.style.opacity = '0', 300);
+                    }
+                });
+            }
+        } else if (currentGame === 'petualangan') {
+            char.style.left = `calc(10px + ${pos}%)`;
+            if (forward) {
+                char.animate([
+                    { bottom: '40px', transform: 'scaleX(-1) rotate(0deg)' },
+                    { bottom: '80px', transform: 'scaleX(-1) rotate(10deg)' },
+                    { bottom: '40px', transform: 'scaleX(-1) rotate(0deg)' }
+                ], { duration: 600, easing: 'linear' });
+            }
+        } else if (currentGame === 'pinang') {
+            // Climb logic
+            char.style.bottom = `calc(40px + ${pos}%)`;
+        }
+    }
+
+    function updateScore(playerNum, val) {
+        if (playerNum === 1) {
+            p1Score += val;
+            document.getElementById('p1-score').innerText = p1Score;
+        } else {
+            p2Score += val;
+            document.getElementById('p2-score').innerText = p2Score;
+        }
+    }
+
+    function checkWin(playerNum) {
+        let pos = (playerNum === 1) ? p1Pos : p2Pos;
+        if (pos >= 85) return true;
+        return false;
+    }
+
+    function checkWinnerByScore() {
+        if (p1Score > p2Score) endGame(1);
+        else if (p2Score > p1Score) endGame(2);
+        else endGame(0);
+    }
+
+    function endGame(winnerNum) {
+        isGameOver = true;
+        clearInterval(globalTimerInterval);
+        
+        document.getElementById('winner-screen').classList.remove('hidden');
+        
+        let text = "";
+        let subText = "";
+        
+        if (winnerNum === 0) {
+            text = "SERI! PADHA HEBATE!";
+            subText = "Skor kalian padha!";
+        } else if (mode === 1) {
+            if(winnerNum === 1) {
+                text = "HEBAT! SAMPEYAN MENANG!";
+                subText = "Sugeng! Sampeyan pancen pinter!";
+            } else {
+                text = "WEKTU ENTEK!";
+                subText = "Ayo coba maneh!";
+            }
+        } else {
+            text = `PLAYER ${winnerNum} MENANG!`;
+            subText = `Sugeng Player ${winnerNum}!`;
+        }
+        
+        document.querySelector('.winner-title').innerText = text;
+        document.getElementById('winner-text').innerText = subText;
+        
+        document.getElementById('end-p1').innerText = p1Score;
+        
+        const p2Box = document.getElementById('end-p2-container');
+        if (mode === 1) {
+            p2Box.style.display = 'none';
+        } else {
+            p2Box.style.display = 'block';
+            document.getElementById('end-p2').innerText = p2Score;
+        }
+    }
+
+</script>
+</body>
+</html>
